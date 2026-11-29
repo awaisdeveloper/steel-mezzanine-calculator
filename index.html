@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mezzanine Floor Price Calculator</title>
+<link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+<main class="calc" id="mezz-calc">
+  <h1>Mezzanine Floor Price Calculator</h1>
+  <p class="lead">Enter your dimensions and options for an instant estimate.</p>
+
+  <div class="calc-grid">
+    <form id="calc-form" novalidate>
+      <fieldset>
+        <legend>Dimensions</legend>
+        <label>Length (m) <input type="number" name="length" value="3" min="2" max="30" step="0.1" inputmode="decimal"></label>
+        <label>Width (m) <input type="number" name="width" value="3" min="2" max="30" step="0.1" inputmode="decimal"></label>
+        <label>Clear height under floor (m) <input type="number" name="height" value="2.5" min="2.2" max="6" step="0.1" inputmode="decimal"></label>
+        <p class="area">Floor area: <strong id="area">9</strong> m²</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Specification</legend>
+        <label>Load capacity <select name="load"></select></label>
+        <label>Floor surface <select name="decking"></select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Extras</legend>
+        <label>Open edges needing handrail
+          <select name="openSides">
+            <option value="0">None (all sides against walls)</option>
+            <option value="1">1 side</option>
+            <option value="2">2 sides</option>
+            <option value="3">3 sides</option>
+            <option value="4" selected>4 sides (free-standing)</option>
+          </select>
+        </label>
+        <label>Staircase
+          <select name="staircase">
+            <option value="none">None</option>
+            <option value="straight" selected>Straight staircase</option>
+          </select>
+        </label>
+        <label>Safety gates <input type="number" name="gates" value="1" min="0" max="10" step="1"></label>
+        <label class="check"><input type="checkbox" name="installation" checked> Include installation</label>
+      </fieldset>
+    </form>
+
+    <aside class="result" aria-live="polite">
+      <div id="errors" class="errors" hidden></div>
+      <div id="output" hidden>
+        <p class="label">Estimated price (ex VAT)</p>
+        <p class="big" id="range"></p>
+        <p class="sub">Best estimate: <strong id="subtotal"></strong> + VAT <span id="vat"></span> = <strong id="total"></strong></p>
+        <table id="breakdown"></table>
+        <p class="note">This is an estimate only. A final quotation follows a site survey and may vary with site conditions and specification.</p>
+        <button type="button" id="quote-btn">Request a formal quote</button>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="quote-dialog">
+    <form id="quote-form" method="dialog">
+      <h2>Request a quote</h2>
+      <label>Name <input name="name" required autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Phone <input name="phone" type="tel" autocomplete="tel"></label>
+      <label>Notes <textarea name="notes" rows="3"></textarea></label>
+      <p class="status" id="quote-status" role="status"></p>
+      <div class="actions">
+        <button type="button" id="quote-cancel" class="secondary">Cancel</button>
+        <button type="submit">Send</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+
+<script src="pricing.js"></script>
+<script src="calculator.js"></script>
+</body>
+</html>
