@@ -12,6 +12,11 @@
   <h1>Mezzanine Floor Price Calculator</h1>
   <p class="lead">Enter your dimensions and options for an instant estimate.</p>
 
+  <figure class="preview">
+    <svg id="preview" viewBox="0 0 800 420" tabindex="0" role="img" aria-label="3D preview of your mezzanine. Drag or use arrow keys to rotate."></svg>
+    <figcaption>Drag to rotate. Illustration only, not an engineering drawing. Final columns and beams are set by design.</figcaption>
+  </figure>
+
   <div class="calc-grid">
     <form id="calc-form" novalidate>
       <fieldset>
@@ -19,6 +24,7 @@
         <label>Length (m) <input type="number" name="length" value="3" min="2" max="30" step="0.1" inputmode="decimal"></label>
         <label>Width (m) <input type="number" name="width" value="3" min="2" max="30" step="0.1" inputmode="decimal"></label>
         <label>Clear height under floor (m) <input type="number" name="height" value="2.5" min="2.2" max="6" step="0.1" inputmode="decimal"></label>
+        <label>Maximum column spacing (m) <input type="number" name="maxSpacing" value="3" min="2" max="6" step="0.5" inputmode="decimal"></label>
         <p class="area">Floor area: <strong id="area">9</strong> m²</p>
       </fieldset>
 
@@ -63,6 +69,22 @@
     </aside>
   </div>
 
+  <section class="materials" id="materials">
+    <h2>Material list</h2>
+    <p class="warning">Sample profiles for demonstration. Not sized for span or height, and not for ordering or fabrication.</p>
+    <p class="invalid" hidden>Check the dimensions and column spacing (2–6 m).</p>
+    <div class="content">
+      <p class="summary"></p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Part</th><th>Profile / type</th><th>Pieces</th><th>Quantity</th><th>Weight</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">Weight excludes plates, bolts, bracing, stair treads, handrail, floor surface and waste.</p>
+    </div>
+  </section>
+
   <dialog id="quote-dialog">
     <form id="quote-form" method="dialog">
       <h2>Request a quote</h2>
@@ -81,5 +103,8 @@
 
 <script src="pricing.js"></script>
 <script src="calculator.js"></script>
+<script src="materials.js"></script>
+<script src="preview.js"></script>
+<script src="materials-view.js"></script>
 </body>
 </html>

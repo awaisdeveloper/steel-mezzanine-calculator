@@ -31,3 +31,20 @@ dialog h2 { margin:0; }
 .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
 .status { min-height:1.2em; margin:12px 0 0; font-size:.9rem; }
 @media (max-width:760px) { .calc-grid { grid-template-columns:1fr; } .result { position:static; } }
+.preview { margin:0 0 20px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }
+.preview svg { display:block; width:100%; height:auto; cursor:grab; touch-action:none; }
+.preview figcaption { font-size:.8rem; color:var(--muted); text-align:center; }
+.preview svg * { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.preview .ground { fill:#e8ebef; stroke:none; }
+.preview .column { stroke:#1d2430; stroke-width:5; }
+.preview .beam { stroke:#39465a; stroke-width:4; }
+.preview .joist { stroke:#8b95a5; stroke-width:1.5; }
+.preview .deck { fill:rgba(190,150,100,.45); stroke:#8a6a40; }
+.preview .rail { stroke:#c8501b; stroke-width:2.5; }
+.preview .stair { stroke:#2f6f8f; stroke-width:2.5; }
+.materials { margin-top:20px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; }
+.materials h2 { margin:0; font-size:1.2rem; }
+.materials th { text-align:left; padding:6px 12px 6px 0; border-bottom:2px solid var(--line); }
+.materials td { padding-right:12px; }
+.scroll { overflow-x:auto; }
+.warning { color:#8a4b00; font-size:.9rem; }
