@@ -125,3 +125,5 @@ h1 { font-size:1.4rem; }
   .drawing .scroll { overflow:visible; }
   #sheet { width:297mm; height:209mm; min-width:0; border:0; }
 }
+
+@media (max-width:860px) { .pricebar .label { display:block; font-size:.75rem; } }

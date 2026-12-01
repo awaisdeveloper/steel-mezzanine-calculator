@@ -7,8 +7,6 @@
   var form = document.getElementById("calc-form");
   var out = document.getElementById("output");
   var errBox = document.getElementById("errors");
-  var fmt = new Intl.NumberFormat(PRICING.locale, { style: "currency", currency: PRICING.currency, maximumFractionDigits: 0 });
-  var fmt2 = new Intl.NumberFormat(PRICING.locale, { style: "currency", currency: PRICING.currency });
   var last = null;
 
   function fill(select, obj) {
@@ -36,7 +34,7 @@
     document.getElementById("area").textContent = isFinite(a) ? (Math.round(a * 100) / 100) : "–";
     var r = calculatePrice(input);
     last = null;
-    document.getElementById("bar-price").textContent = r.ok ? fmt.format(r.low) + " – " + fmt.format(r.high) : r.errors[0];
+    document.getElementById("bar-price").textContent = r.ok ? formatMoney(r.low) + " – " + formatMoney(r.high) : r.errors[0];
     document.getElementById("bar-price").classList.toggle("errors", !r.ok);
     document.getElementById("bar-quote").disabled = !r.ok;
     if (!r.ok) {
@@ -46,14 +44,14 @@
     }
     last = { input: input, result: r };
     errBox.hidden = true; out.hidden = false;
-    document.getElementById("range").textContent = fmt.format(r.low) + " – " + fmt.format(r.high);
-    document.getElementById("subtotal").textContent = fmt.format(r.subtotal);
-    document.getElementById("vat").textContent = fmt.format(r.vat);
-    document.getElementById("total").textContent = fmt.format(r.total);
+    document.getElementById("range").textContent = formatMoney(r.low) + " – " + formatMoney(r.high);
+    document.getElementById("subtotal").textContent = formatMoney(r.subtotal);
+    document.getElementById("vat").textContent = formatMoney(r.vat);
+    document.getElementById("total").textContent = formatMoney(r.total);
     var t = document.getElementById("breakdown");
     t.replaceChildren.apply(t, r.lines.map(function (l) {
       var tr = document.createElement("tr");
-      tr.appendChild(el("td", l.label)); tr.appendChild(el("td", fmt2.format(l.amount), "amt"));
+      tr.appendChild(el("td", l.label)); tr.appendChild(el("td", formatMoney(l.amount), "amt"));
       return tr;
     }));
   }
@@ -87,7 +85,7 @@
     } else {
       var body = "Name: " + payload.name + "\nEmail: " + payload.email + "\nPhone: " + payload.phone +
         "\n\nSpecification: " + JSON.stringify(payload.specification, null, 2) +
-        "\nEstimate: " + fmt.format(last.result.low) + " – " + fmt.format(last.result.high) + " ex VAT\n\nNotes: " + payload.notes;
+        "\nEstimate: " + formatMoney(last.result.low) + " – " + formatMoney(last.result.high) + " ex VAT\n\nNotes: " + payload.notes;
       location.href = "mailto:" + QUOTE_EMAIL + "?subject=" + encodeURIComponent("Mezzanine quote request") + "&body=" + encodeURIComponent(body);
     }
   });

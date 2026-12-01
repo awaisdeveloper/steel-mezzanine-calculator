@@ -4,40 +4,45 @@
  * No DOM code here, so it can be unit-tested with Node.
  */
 const PRICING = {
-  currency: "GBP",          // ISO code, used by Intl.NumberFormat
-  locale: "en-GB",
-  vatRate: 0.2,             // set 0 to hide VAT line
+  // PLACEHOLDER PRICES IN ISK: invented for the demo, not real or market rates.
+  currencySuffix: " kr.",
+  vatRate: 0.24,            // set 0 to hide VAT line
   estimateRange: 0.1,       // show "from – to" as ±10%
-  minimumPrice: 3500,       // ex-VAT floor for any order
+  minimumPrice: 600000,     // ex-VAT floor for any order
   limits: { minDim: 2, maxDim: 30, minHeight: 2.2, maxHeight: 6 },
 
   // Steel structure rate per m² by load capacity
   loadClasses: {
-    light:  { label: "Light duty – 250 kg/m² (storage, offices)",     perM2: 85  },
-    medium: { label: "Medium duty – 500 kg/m² (racking, light plant)", perM2: 110 },
-    heavy:  { label: "Heavy duty – 750 kg/m² (heavy storage)",         perM2: 145 },
+    light:  { label: "Light duty – 250 kg/m² (storage, offices)",     perM2: 15000 },
+    medium: { label: "Medium duty – 500 kg/m² (racking, light plant)", perM2: 19000 },
+    heavy:  { label: "Heavy duty – 750 kg/m² (heavy storage)",         perM2: 25000 },
   },
 
   // Floor surface per m²
   decking: {
-    chipboard: { label: "Chipboard (P5 flooring)", perM2: 18 },
-    plywood:   { label: "Plywood",                 perM2: 28 },
-    chequer:   { label: "Steel chequer plate",     perM2: 55 },
+    chipboard: { label: "Chipboard (P5 flooring)", perM2: 3500 },
+    plywood:   { label: "Plywood",                 perM2: 5000 },
+    chequer:   { label: "Steel chequer plate",     perM2: 10000 },
   },
 
   // Extra cost per m² when clear height beneath the floor exceeds this (m)
-  heightSurcharge: { thresholdM: 3, perExtraMetrePerM2: 12 },
+  heightSurcharge: { thresholdM: 3, perExtraMetrePerM2: 2000 },
 
-  handrailPerMetre: 65,     // applied to open edges only
-  staircase:   { straight: 1800, along: 1800, none: 0 },
-  safetyGate:  450,         // each
-  installPerM2: 30,
-  delivery:    350,         // flat
+  handrailPerMetre: 12000,     // applied to open edges only
+  staircase:   { straight: 320000, along: 320000, none: 0 },
+  safetyGate:  80000,         // each
+  installPerM2: 5000,
+  delivery:    60000,         // flat
 };
 
 if (typeof require !== "undefined") var { planLayout } = require("./layout.js");
 
 function round2(n) { return Math.round(n * 100) / 100; }
+
+/** Whole krónur with dot separators, the same in every browser. */
+function formatMoney(n, P = PRICING) {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + P.currencySuffix;
+}
 
 /**
  * @param {{length:number,width:number,height:number,load:string,decking:string,
@@ -68,7 +73,7 @@ function calculatePrice(i, P = PRICING) {
   const lines = [];
   const add = (label, amount) => { if (amount > 0) lines.push({ label, amount: round2(amount) }); };
 
-  add(`Steel structure (${area} m² × ${P.loadClasses[i.load].perM2})`, area * P.loadClasses[i.load].perM2);
+  add(`Steel structure (${area} m² × ${formatMoney(P.loadClasses[i.load].perM2, P)})`, area * P.loadClasses[i.load].perM2);
   add(`Floor surface – ${P.decking[i.decking].label}`, area * P.decking[i.decking].perM2);
 
   const extra = Math.max(0, height - P.heightSurcharge.thresholdM);
@@ -99,4 +104,4 @@ function calculatePrice(i, P = PRICING) {
   };
 }
 
-if (typeof module !== "undefined") module.exports = { PRICING, calculatePrice };
+if (typeof module !== "undefined") module.exports = { PRICING, calculatePrice, formatMoney };
