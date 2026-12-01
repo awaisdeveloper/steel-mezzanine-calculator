@@ -29,17 +29,19 @@ const PRICING = {
   heightSurcharge: { thresholdM: 3, perExtraMetrePerM2: 12 },
 
   handrailPerMetre: 65,     // applied to open edges only
-  staircase:   { straight: 1800, none: 0 },
+  staircase:   { straight: 1800, along: 1800, none: 0 },
   safetyGate:  450,         // each
   installPerM2: 30,
   delivery:    350,         // flat
 };
 
+if (typeof require !== "undefined") var { planLayout } = require("./layout.js");
+
 function round2(n) { return Math.round(n * 100) / 100; }
 
 /**
  * @param {{length:number,width:number,height:number,load:string,decking:string,
- *   openSides:number,staircase:string,gates:number,installation:boolean}} i
+ *   walls:object,staircase:string,stairSide:string,stairPos:string,gates:number,installation:boolean}} i
  * @returns {{ok:true, area:number, lines:{label:string,amount:number}[],
  *   subtotal:number, vat:number, total:number, low:number, high:number}
  *   | {ok:false, errors:string[]}}
@@ -59,6 +61,8 @@ function calculatePrice(i, P = PRICING) {
   if (!P.loadClasses[i.load]) errors.push("Choose a load capacity.");
   if (!P.decking[i.decking]) errors.push("Choose a floor surface.");
   if (errors.length) return { ok: false, errors };
+  const layout = planLayout(i);
+  if (layout.error) return { ok: false, errors: [layout.error] };
 
   const area = round2(length * width);
   const lines = [];
@@ -71,14 +75,9 @@ function calculatePrice(i, P = PRICING) {
   add(`Extra height (${round2(extra)} m over ${P.heightSurcharge.thresholdM} m)`,
       extra * P.heightSurcharge.perExtraMetrePerM2 * area);
 
-  // Perimeter of each open side: sides alternate length/width. Open sides taken
-  // longest-first is the conservative (higher) estimate.
-  const open = Math.min(4, Math.max(0, Math.floor(i.openSides || 0)));
-  const sides = [length, length, width, width].sort((a, b) => b - a).slice(0, open);
-  const railLen = sides.reduce((s, v) => s + v, 0);
-  add(`Handrail (${round2(railLen)} m open edge)`, railLen * P.handrailPerMetre);
+  add(`Handrail (${round2(layout.railLength)} m open edge)`, layout.railLength * P.handrailPerMetre);
 
-  if (i.staircase === "straight") add("Staircase", P.staircase.straight);
+  if (layout.stair) add("Staircase", P.staircase[layout.stair.type]);
 
   const gates = Math.max(0, Math.floor(i.gates || 0));
   add(`Safety gate × ${gates}`, gates * P.safetyGate);

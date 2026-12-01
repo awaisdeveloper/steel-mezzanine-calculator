@@ -1,10 +1,8 @@
 :root { --ink:#1d2430; --muted:#5b6574; --line:#d9dee5; --bg:#f4f6f8; --card:#fff; --accent:#c8501b; --accent-d:#a63f12; }
 * { box-sizing: border-box; }
 body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-.calc { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
 h1 { margin:0 0 4px; font-size:1.75rem; }
 .lead { margin:0 0 20px; color:var(--muted); }
-.calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
 fieldset { background:var(--card); border:1px solid var(--line); border-radius:8px; margin:0 0 16px; padding:12px 16px 16px; }
 legend { font-weight:600; padding:0 6px; }
 label { display:block; margin-top:12px; font-size:.9rem; color:var(--muted); }
@@ -12,7 +10,6 @@ input:not([type=checkbox]), select, textarea { display:block; width:100%; margin
 input:focus, select:focus, textarea:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
 .check { display:flex; gap:8px; align-items:center; color:var(--ink); }
 .area { margin:12px 0 0; }
-.result { position:sticky; top:16px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px; }
 .label { margin:0; color:var(--muted); font-size:.9rem; }
 .big { margin:0; font-size:2rem; font-weight:700; color:var(--accent); line-height:1.2; }
 .sub { margin:8px 0 16px; }
@@ -30,21 +27,101 @@ dialog::backdrop { background:rgba(0,0,0,.45); }
 dialog h2 { margin:0; }
 .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
 .status { min-height:1.2em; margin:12px 0 0; font-size:.9rem; }
-@media (max-width:760px) { .calc-grid { grid-template-columns:1fr; } .result { position:static; } }
-.preview { margin:0 0 20px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }
-.preview svg { display:block; width:100%; height:auto; cursor:grab; touch-action:none; }
-.preview figcaption { font-size:.8rem; color:var(--muted); text-align:center; }
-.preview svg * { fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.preview .ground { fill:#e8ebef; stroke:none; }
-.preview .column { stroke:#1d2430; stroke-width:5; }
-.preview .beam { stroke:#39465a; stroke-width:4; }
-.preview .joist { stroke:#8b95a5; stroke-width:1.5; }
-.preview .deck { fill:rgba(190,150,100,.45); stroke:#8a6a40; }
-.preview .rail { stroke:#c8501b; stroke-width:2.5; }
-.preview .stair { stroke:#2f6f8f; stroke-width:2.5; }
 .materials { margin-top:20px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; }
 .materials h2 { margin:0; font-size:1.2rem; }
 .materials th { text-align:left; padding:6px 12px 6px 0; border-bottom:2px solid var(--line); }
 .materials td { padding-right:12px; }
 .scroll { overflow-x:auto; }
 .warning { color:#8a4b00; font-size:.9rem; }
+.preview { margin:0 0 20px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+.toolbar button { padding:6px 14px; font-size:.85rem; background:#e8ebef; color:var(--ink); }
+.toolbar button:hover { background:var(--line); }
+.toolbar label { margin:0 0 0 auto; display:flex; gap:6px; align-items:center; }
+.viewport { position:relative; height:clamp(320px,65vh,560px); touch-action:none; }
+.viewport canvas { display:block; width:100%; height:100%; border-radius:6px; cursor:grab; }
+.message { position:absolute; inset:0; display:grid; place-items:center; margin:0; color:var(--muted); }
+.message[hidden] { display:none; }
+.preview figcaption { font-size:.8rem; color:var(--muted); text-align:center; margin-top:6px; }
+
+/* Layout: inputs left, model and price stay in view on the right. */
+.calc { max-width:1360px; margin:0 auto; padding:16px 16px 48px; }
+.workspace { display:grid; grid-template-columns:340px minmax(0,1fr); gap:16px; align-items:start; }
+#calc-form { grid-column:1; grid-row:1; }
+#calc-form fieldset { margin-bottom:12px; }
+.stage { grid-column:2; grid-row:1; position:sticky; top:12px; }
+.stage .preview { margin:0 0 8px; }
+.viewport { height:clamp(260px,calc(100vh - 220px),720px); }
+.pricebar { display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 16px; }
+.pricebar > div { margin-right:auto; }
+.pricebar .label { display:block; }
+.pricebar strong { font-size:1.5rem; color:var(--accent); line-height:1.2; }
+.pricebar strong.errors { font-size:.95rem; color:#a11; }
+.pricebar a { color:var(--ink); font-size:.9rem; }
+.pricebar button:disabled { opacity:.5; cursor:default; }
+#quote-btn { width:100%; }
+.details { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:16px; align-items:start; margin-top:20px; }
+.result { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px; }
+.details .materials { margin:0; }
+
+@media (max-width:860px) {
+  .workspace { display:block; }   /* lets the model stay pinned while the form scrolls */
+  .stage { top:0; z-index:2; background:var(--bg); padding:4px 0 8px; }
+  .stage .preview figcaption, .toolbar label, .pricebar a, .pricebar .label { display:none; }
+  .toolbar button { padding:4px 10px; }
+  .viewport { height:34vh; min-height:200px; }
+  .pricebar { padding:8px 12px; gap:8px; }
+  .pricebar strong { font-size:1.15rem; }
+  .pricebar button { padding:8px 12px; }
+  .details { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-height:520px) { .stage { position:static; } }
+
+/* Compact header and form so the price is visible without scrolling. */
+h1 { font-size:1.4rem; }
+.lead { margin-bottom:10px; }
+.viewport { height:clamp(260px,calc(100vh - 250px),720px); }
+#calc-form fieldset { padding:6px 12px 12px; }
+#calc-form fieldset:first-of-type { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; align-items:end; }
+#calc-form fieldset:first-of-type .area { grid-column:1 / -1; }
+#calc-form label { margin-top:8px; }
+#calc-form input:not([type=checkbox]), #calc-form select { padding:7px 8px; }
+@media (max-width:860px) { .viewport { height:34vh; } .lead { display:none; } }
+
+#calc-form fieldset.walls { display:grid; grid-template-columns:1fr 1fr; }
+#calc-form .walls .note { grid-column:1 / -1; margin:8px 0 0; }
+
+/* Layout drawing sheet */
+.drawing { margin-top:20px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; scroll-margin-top:12px; }
+.drawing-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; margin-bottom:12px; }
+.drawing-head h2 { margin:0; font-size:1.2rem; }
+#sheet { display:block; width:100%; min-width:640px; height:auto; background:#fff; border:1px solid var(--line); font-family:Arial,sans-serif; }
+#sheet[hidden] { display:none; }
+#sheet line, #sheet rect { fill:none; stroke:#111; stroke-width:.25; }
+#sheet .frame { stroke-width:.4; }
+#sheet .joist { stroke:#b08a55; stroke-width:.2; }
+#sheet .beam { stroke:#8c2f24; stroke-width:.7; }
+#sheet .column { fill:#8c2f24; stroke:#8c2f24; }
+#sheet .member { fill:#e9d5d1; stroke:#8c2f24; }
+#sheet .wall { stroke:#9aa3ae; stroke-width:1.8; stroke-linecap:butt; }
+#sheet .rail { stroke:#111; stroke-width:.6; }
+#sheet .stair { stroke:#333; stroke-width:.3; }
+#sheet .thin { stroke:#555; stroke-width:.12; }
+#sheet .ground { stroke-width:.5; }
+#sheet .dim { stroke:#1b5e9e; stroke-width:.15; }
+#sheet text { fill:#111; stroke:none; font-size:3px; text-anchor:middle; }
+#sheet .d { fill:#1b5e9e; font-size:2.6px; }
+#sheet .h { font-size:3.2px; font-weight:700; }
+#sheet .l { text-anchor:start; }
+#sheet .b, #sheet .h-left { font-weight:700; }
+#sheet .title { font-size:5px; font-weight:700; }
+
+@media print {
+  @page { size:A4 landscape; margin:0; }
+  body { background:#fff; }
+  .calc { max-width:none; margin:0; padding:0; }
+  .calc > *:not(.drawing), .drawing-head { display:none !important; }
+  .drawing { margin:0; padding:0; border:0; }
+  .drawing .scroll { overflow:visible; }
+  #sheet { width:297mm; height:209mm; min-width:0; border:0; }
+}

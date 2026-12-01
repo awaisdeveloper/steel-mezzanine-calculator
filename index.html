@@ -12,12 +12,29 @@
   <h1>Mezzanine Floor Price Calculator</h1>
   <p class="lead">Enter your dimensions and options for an instant estimate.</p>
 
+  <div class="workspace">
+  <div class="stage">
   <figure class="preview">
-    <svg id="preview" viewBox="0 0 800 420" tabindex="0" role="img" aria-label="3D preview of your mezzanine. Drag or use arrow keys to rotate."></svg>
-    <figcaption>Drag to rotate. Illustration only, not an engineering drawing. Final columns and beams are set by design.</figcaption>
+    <div class="toolbar">
+      <button type="button" data-view="3d">3D</button>
+      <button type="button" data-view="front">Front</button>
+      <button type="button" data-view="side">Side</button>
+      <button type="button" data-view="top">Top</button>
+      <label><input type="checkbox" id="show-deck" checked> Show floor surface</label>
+    </div>
+    <div class="viewport" id="preview"><p class="message" hidden></p></div>
+    <figcaption>Drag to rotate, scroll to zoom, right-drag to move. The figure is 1.75 m tall. Illustration only, not an engineering drawing.</figcaption>
   </figure>
-
-  <div class="calc-grid">
+  <div class="pricebar">
+    <div aria-live="polite">
+      <span class="label">Estimated price (ex VAT)</span>
+      <strong id="bar-price"></strong>
+    </div>
+    <a href="#drawing">Drawing</a>
+    <a href="#details">Price and materials</a>
+    <button type="button" id="bar-quote">Request quote</button>
+  </div>
+  </div>
     <form id="calc-form" novalidate>
       <fieldset>
         <legend>Dimensions</legend>
@@ -34,28 +51,51 @@
         <label>Floor surface <select name="decking"></select></label>
       </fieldset>
 
+      <fieldset class="walls">
+        <legend>Sides against a wall</legend>
+        <label class="check"><input type="checkbox" name="wallBack"> Back</label>
+        <label class="check"><input type="checkbox" name="wallLeft"> Left</label>
+        <label class="check"><input type="checkbox" name="wallRight"> Right</label>
+        <label class="check"><input type="checkbox" name="wallFront"> Front</label>
+        <p class="note">Handrail is added to the other sides. Front is the side facing you in the first 3D view.</p>
+      </fieldset>
+
       <fieldset>
-        <legend>Extras</legend>
-        <label>Open edges needing handrail
-          <select name="openSides">
-            <option value="0">None (all sides against walls)</option>
-            <option value="1">1 side</option>
-            <option value="2">2 sides</option>
-            <option value="3">3 sides</option>
-            <option value="4" selected>4 sides (free-standing)</option>
-          </select>
-        </label>
+        <legend>Stairs and extras</legend>
         <label>Staircase
           <select name="staircase">
             <option value="none">None</option>
-            <option value="straight" selected>Straight staircase</option>
+            <option value="straight" selected>Straight out from the side</option>
+            <option value="along">Along the side, with top landing</option>
+          </select>
+        </label>
+        <label>Staircase side
+          <select name="stairSide">
+            <option value="front">Front</option><option value="right">Right</option>
+            <option value="back">Back</option><option value="left">Left</option>
+          </select>
+        </label>
+        <label>Position on that side
+          <select name="stairPos">
+            <option value="left">Left</option><option value="middle" selected>Middle</option><option value="right">Right</option>
           </select>
         </label>
         <label>Safety gates <input type="number" name="gates" value="1" min="0" max="10" step="1"></label>
         <label class="check"><input type="checkbox" name="installation" checked> Include installation</label>
       </fieldset>
     </form>
+  </div>
 
+  <section class="drawing" id="drawing">
+    <div class="drawing-head">
+      <h2>Your layout drawing</h2>
+      <button type="button" id="pdf-btn">Save drawing as PDF</button>
+    </div>
+    <p id="sheet-invalid" class="errors" hidden>Correct the inputs above to see the drawing.</p>
+    <div class="scroll"><svg id="sheet" viewBox="0 0 297 210" role="img" aria-label="Plan, front and side views of your mezzanine"></svg></div>
+  </section>
+
+  <div class="details" id="details">
     <aside class="result" aria-live="polite">
       <div id="errors" class="errors" hidden></div>
       <div id="output" hidden>
@@ -67,12 +107,10 @@
         <button type="button" id="quote-btn">Request a formal quote</button>
       </div>
     </aside>
-  </div>
-
   <section class="materials" id="materials">
     <h2>Material list</h2>
     <p class="warning">Sample profiles for demonstration. Not sized for span or height, and not for ordering or fabrication.</p>
-    <p class="invalid" hidden>Check the dimensions and column spacing (2–6 m).</p>
+    <p class="invalid" hidden>Check the dimensions, staircase and column spacing (2–6 m).</p>
     <div class="content">
       <p class="summary"></p>
       <div class="scroll">
@@ -81,9 +119,10 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="note">Weight excludes plates, bolts, bracing, stair treads, handrail, floor surface and waste.</p>
+      <p class="note">Weight excludes timber, plates, bolts, bracing, stair treads, handrail, floor surface and waste.</p>
     </div>
   </section>
+  </div>
 
   <dialog id="quote-dialog">
     <form id="quote-form" method="dialog">
@@ -101,10 +140,15 @@
   </dialog>
 </main>
 
+<script src="layout.js"></script>
 <script src="pricing.js"></script>
 <script src="calculator.js"></script>
+<script src="drawings.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="materials.js"></script>
 <script src="preview.js"></script>
 <script src="materials-view.js"></script>
+<script src="drawings-view.js"></script>
 </body>
 </html>

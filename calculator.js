@@ -23,14 +23,7 @@
   fill(form.decking, PRICING.decking);
   form.decking.selectedIndex = 0;
 
-  function read() {
-    var f = form.elements;
-    return {
-      length: parseFloat(f.namedItem("length").value), width: parseFloat(f.width.value), height: parseFloat(f.height.value),
-      load: f.load.value, decking: f.decking.value, openSides: parseInt(f.openSides.value, 10),
-      staircase: f.staircase.value, gates: parseInt(f.gates.value, 10) || 0, installation: f.installation.checked,
-    };
-  }
+  function read() { return readForm(form); }
 
   function el(tag, text, cls) {
     var e = document.createElement(tag);
@@ -43,6 +36,9 @@
     document.getElementById("area").textContent = isFinite(a) ? (Math.round(a * 100) / 100) : "–";
     var r = calculatePrice(input);
     last = null;
+    document.getElementById("bar-price").textContent = r.ok ? fmt.format(r.low) + " – " + fmt.format(r.high) : r.errors[0];
+    document.getElementById("bar-price").classList.toggle("errors", !r.ok);
+    document.getElementById("bar-quote").disabled = !r.ok;
     if (!r.ok) {
       out.hidden = true; errBox.hidden = false;
       errBox.replaceChildren.apply(errBox, r.errors.map(function (e) { return el("p", e); }));
@@ -71,6 +67,7 @@
   var qf = document.getElementById("quote-form");
   var status = document.getElementById("quote-status");
   document.getElementById("quote-btn").addEventListener("click", function () { status.textContent = ""; dlg.showModal(); });
+  document.getElementById("bar-quote").addEventListener("click", function () { document.getElementById("quote-btn").click(); });
   document.getElementById("quote-cancel").addEventListener("click", function () { dlg.close(); });
 
   qf.addEventListener("submit", function (e) {
